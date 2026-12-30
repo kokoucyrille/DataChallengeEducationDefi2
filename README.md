@@ -20,14 +20,15 @@ Ou double-clic sur `lancer.bat` (environnement conda `dkc`).
 ## Règles de calcul
 
 - **État d'un établissement technique** (colonne `activite_statut`) : « construit et utilisé » = en service ; « en construction », « inachevé » ou « fermé »
-  = pas en service ; « autre » ou sans réponse = non précisé. Ce filtre n'agit que sur la carte.
+  = pas en service ; « autre » ou sans réponse = non précisé. Ce filtre n'agit que sur la carte, où les établissements à l'état non précisé n'ont ni filtre ni point.
+  Le graphique des états est calculé sur les seuls établissements dont l'état est connu.
 - **Étudiants des universités publiques** : valeur dérivée = étudiants du supérieur × part des universités publiques (étudiants pour 100 000 habitants).
 - **Établissement d'enseignement supérieur** : universités privées, écoles et instituts, publics ou privés (fichier 2018). Les universités publiques sont comptées à part.
 - **Femmes et filières S&T** : tous les étudiants du pays, la source ne les détaille pas pour les seules universités publiques.
 
 ## Réglages
 
-Seuils des KPI en rouge : `SEUIL_…` en haut de `app.py`. Défilement des thèmes : `PERIOD`, `PAUSE`, `PAUSE_DETAILS` dans `ui.py`.
+Seuil d'alerte du ratio étudiants par enseignant (30, maximum de la norme UNESCO pour l'Afrique) : `SEUIL_RATIO` en haut de `app.py`. Défilement des thèmes : `PERIOD`, `PAUSE`, `PAUSE_DETAILS` dans `ui.py`.
 
 ## Déployer
 

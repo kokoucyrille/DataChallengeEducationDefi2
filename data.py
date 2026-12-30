@@ -148,6 +148,7 @@ def load_universites() -> pd.DataFrame:
     det = rep[(rep.villes != "TOTAL") & rep.type.isin(["Université", "Etablissement"])]
     pub = (det.type == "Université") & (det.statut == "Public")
     u = pd.DataFrame({"villes": det.villes, "Public": det.Value.where(pub, 0), "Superieur": det.Value.where(~pub, 0)}).groupby("villes").sum().astype(int).reset_index()
+    u["annee"] = int(det.Date.max())
     u["region"] = u.villes.map(lambda v: VILLES[v][0])
     u["prefecture"] = u.villes.map(lambda v: VILLES[v][1])
     return u

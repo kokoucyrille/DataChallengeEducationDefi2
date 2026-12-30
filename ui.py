@@ -30,8 +30,7 @@ MUTED = "#E2E8F0"                  # barres hors sélection, valeurs non renseig
 ALERT = "#D11135"
 SHADOW = "0 2px 4px rgba(0, 0, 0, .075)"
 
-# Cartes KPI pastel (fond) ; toutes les icônes sont sarcelle, comme sur le site de référence
-CARD = {"bleu": ("#DBEAFE", TEAL), "sarcelle": ("#D4F0EE", TEAL)}
+CARD_BG = "#DBEAFE"  # fond unique des cartes KPI ; une alerte ne colore que la valeur et l'icône
 
 FONT = "'Century Gothic', CenturyGothic, AppleGothic, 'URW Gothic', 'URW Gothic L', Questrial, sans-serif"
 
@@ -96,13 +95,12 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stSideb
 .st-key-auto_scroll label p {{ white-space: nowrap; font-size: 13px !important; color: {INK}; }}
 
 /* Cartes KPI : 50 à 68 px selon l'écran, valeur 21 px, libellé 12 px, icône sarcelle 22 px */
-.kpi {{ position: relative; border-radius: 12px; padding: 4px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+.kpi {{ position: relative; background: {CARD_BG}; border-radius: 12px; padding: 4px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     margin-bottom: var(--gap); min-height: clamp(50px, 6.3vh, 68px); box-sizing: border-box; box-shadow: {SHADOW}; cursor: default; }}
 .kpi:last-child {{ margin-bottom: 0; }}
 .kpi-val {{ font-size: 21px; font-weight: 800; line-height: 25.2px; white-space: nowrap; color: {INK}; }}
 .kpi-lbl {{ font-size: 12px; line-height: 15.6px; color: {INK2}; overflow-wrap: anywhere; }}
 .kpi-unit {{ font-size: 14px; font-weight: 700; color: {INK2}; }}
-.kpi.danger {{ background: #F8D7DA !important; }}
 .kpi.danger .kpi-val, .kpi.danger .kpi-unit {{ color: #B00D2F; }}
 .kpi svg {{ flex: 0 0 auto; }}
 .kpi-txt {{ flex: 1 1 auto; min-width: 0; overflow: hidden; }}
@@ -138,6 +136,14 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stSideb
 .top td:first-child {{ text-align: left; font-weight: 600; color: {INK}; }}
 .top td.score {{ color: #fff; font-weight: 700; text-align: center; width: 56px; }}
 
+/* Le tableau remplit exactement son cadre : même marge en bas que sur les côtés, lignes de hauteur égale */
+.st-key-panel_top {{ padding-bottom: 18px; }}
+.st-key-panel_top [data-testid="stElementContainer"]:has(.top) {{ flex: 1 1 0 !important; min-height: 0; position: relative; }}
+.st-key-panel_top [data-testid="stElementContainer"]:has(.top) * {{ position: static; }}
+.st-key-panel_top .top {{ position: absolute !important; inset: 0; height: 100%; margin: 0; }}
+.st-key-panel_top .top td {{ height: auto; padding: 0 3px 0 4px; line-height: 1.1; }}
+@media (min-width: 1366px) {{ .st-key-panel_top .top td:first-child {{ white-space: nowrap; }} }}
+
 /* Ligne de titre d'une carte : titre à gauche, petites commandes à droite */
 [class*="st-key-head"] {{ min-height: 23px; flex-wrap: nowrap !important; gap: 10px !important; }}
 [class*="st-key-head"] > :first-child {{ flex: 1 1 0 !important; min-width: 0; width: auto !important; }}
@@ -160,6 +166,9 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stSideb
   [data-testid="stColumn"]:has([class*="st-key-panel"]), [data-testid="stColumn"]:has([class*="st-key-panel"]) > [data-testid="stVerticalBlock"],
   .st-key-panel_top {{ height: auto !important; }}
   .block-container > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"]:has(> [data-testid="stHorizontalBlock"]), [data-testid="stLayoutWrapper"]:has(> [class*="st-key-panel"]) {{ flex: 0 0 auto !important; }}
+  .st-key-panel_top [data-testid="stElementContainer"]:has(.top) {{ flex: 0 0 auto !important; }}
+  .st-key-panel_top .top {{ position: static !important; height: auto; }}
+  .st-key-panel_top .top td {{ height: 36px; }}
   .st-key-panel_dyn, .st-key-panel_reg {{ flex: 0 0 400px !important; height: 400px; }}
   .st-key-panel_map {{ flex: 0 0 640px !important; height: 640px; }}
   .st-key-panel_header [data-testid="stHorizontalBlock"] {{ flex-wrap: wrap; }}
@@ -239,14 +248,16 @@ def icon(name, color, size=22):
     return f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="{color}">{ICONS[name]}</svg>'
 
 
-def kpi_card(value, label, tip, ico, theme, danger=None):
-    """danger : raison de l'alerte (texte) ; la carte passe en rouge avec un triangle, la raison s'ajoute à l'infobulle."""
-    bg, fg = CARD[theme]
+def kpi_card(value, label, tip, ico, danger=None, intro=""):
+    """danger : raison de l'alerte (texte) ; la valeur passe en rouge avec un triangle, la raison s'ajoute à l'infobulle.
+    intro : texte placé en tout début d'infobulle, avant l'alerte."""
+    fg = TEAL
     if danger:
         ico, fg, tip = "alert", "#B00D2F", f"Alerte : {danger} {tip or ''}".strip()
+    tip = f"{intro} {tip or ''}".strip()
     tip_attr = f' data-tip="{tip}"' if tip else ""
     value = re.sub(r"\s%$", ' <span class="kpi-unit">%</span>', str(value))  # unité plus petite que la valeur
-    return (f'<div class="kpi{" danger" if danger else ""}"{tip_attr} style="background:{bg}"><div class="kpi-txt"><div class="kpi-val">{value}</div>'
+    return (f'<div class="kpi{" danger" if danger else ""}"{tip_attr}><div class="kpi-txt"><div class="kpi-val">{value}</div>'
             f'<div class="kpi-lbl">{label}</div></div>{icon(ico, fg)}</div>')
 
 
